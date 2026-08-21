@@ -140,6 +140,7 @@ function RootShell() {
           <Stack.Screen name="library" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="transcript" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="quiz" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="flashcards" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />

@@ -194,6 +194,20 @@ export function LectureExamPrepTab({ lectureId, lectureTitle, ready }: LectureEx
           loading={generating}
           style={styles.generate}
         />
+
+        {/* The harder way to revise the same lecture. A quiz can be answered by
+            elimination; a recall card has to be produced from memory. Free to
+            offer, too — the cards come from concepts already extracted, so this
+            costs no generation and works when the day's quota does not. */}
+        <Pressable
+          onPress={() =>
+            router.push({ pathname: '/flashcards', params: { lectureId } })
+          }
+          style={styles.recall}
+          accessibilityRole="button"
+        >
+          <Text style={styles.recallText}>Practise recall instead</Text>
+        </Pressable>
       </Card>
 
       {(data?.weakAreas.length ?? 0) > 0 ? (
@@ -396,7 +410,16 @@ const createStyles = (c: Palette) =>
       color: c.danger,
       marginTop: spacing.md,
     },
-    generate: {
+    recall: {
+    alignSelf: 'center',
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs,
+  },
+  recallText: {
+    ...typography.bodyStrong,
+    color: c.accent,
+  },
+  generate: {
       marginTop: spacing.xl,
     },
     topicList: {

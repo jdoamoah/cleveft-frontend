@@ -1,5 +1,6 @@
+import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { NeonButton } from '@/components/neon-button';
 import { Sheet } from '@/components/sheet';
@@ -42,6 +43,7 @@ export function CourseQuizSheet({
   onClose(): void;
 }) {
   const styles = useThemedStyles(createStyles);
+  const router = useRouter();
   const [questionCount, setQuestionCount] = useState(DEFAULT_QUESTIONS);
 
   // Reset on each open. A count chosen for one course should not silently
@@ -89,6 +91,23 @@ export function CourseQuizSheet({
           loading={busy}
           size="lg"
         />
+
+        {/* The other way to revise this course, and the harder one. A quiz can
+            be answered by elimination; a recall card cannot. */}
+        <Pressable
+          onPress={() => {
+            onClose();
+            router.push(
+              courseCode
+                ? { pathname: '/flashcards', params: { courseCode } }
+                : { pathname: '/flashcards' },
+            );
+          }}
+          style={styles.secondary}
+          accessibilityRole="button"
+        >
+          <Text style={styles.secondaryText}>Practise recall instead</Text>
+        </Pressable>
       </>
     </Sheet>
   );
@@ -115,6 +134,14 @@ const createStyles = (c: Palette) => StyleSheet.create({
   label: {
     ...typography.caption,
     color: c.textSecondary,
+  },
+  secondary: {
+    alignSelf: 'center',
+    paddingVertical: spacing.sm,
+  },
+  secondaryText: {
+    ...typography.bodyStrong,
+    color: c.accent,
   },
   value: {
     ...typography.heading,
