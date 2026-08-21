@@ -21,6 +21,7 @@ import { Card } from '@/components/card';
 import { ErrorState, LoadingState, Pill } from '@/components/feedback';
 import { RoundButton, ScreenHeader, SectionHeader } from '@/components/headers';
 import { formatDuration } from '@/components/lecture-card';
+import { MathText } from '@/components/math-text';
 import { NeonButton } from '@/components/neon-button';
 import { ScrollEdges, useScrollEdges } from '@/components/scroll-edges';
 import { Screen } from '@/components/screen';
@@ -543,9 +544,7 @@ export default function TranscriptScreen() {
                           <Text style={styles.conceptTerm}>{concept.term}</Text>
                           {concept.kind ? <Pill label={concept.kind} tone="accent" /> : null}
                         </View>
-                        {concept.detail ? (
-                          <Text style={styles.conceptDetail}>{concept.detail}</Text>
-                        ) : null}
+                        {concept.detail ? <MathText detail={concept.detail} /> : null}
                       </Card>
                     ))}
                   </View>
@@ -817,11 +816,6 @@ const createStyles = (c: Palette) => StyleSheet.create({
     ...typography.subheading,
     color: c.accent,
     flex: 1,
-  },
-  conceptDetail: {
-    ...typography.body,
-    color: c.text,
-    marginTop: spacing.sm,
   },
   sectionHeading: {
     ...typography.subheading,
