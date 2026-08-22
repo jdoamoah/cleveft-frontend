@@ -18,10 +18,10 @@ import Animated from 'react-native-reanimated';
 import { ApiError, lecturesApi } from '@/api';
 import type { Lecture } from '@/api/types';
 import { Card } from '@/components/card';
-import { ErrorState, LoadingState, Pill } from '@/components/feedback';
+import { ErrorState, LoadingState } from '@/components/feedback';
 import { RoundButton, ScreenHeader, SectionHeader } from '@/components/headers';
 import { formatDuration } from '@/components/lecture-card';
-import { MathText } from '@/components/math-text';
+import { NotesDocument } from '@/components/notes-document';
 import { NeonButton } from '@/components/neon-button';
 import { ScrollEdges, useScrollEdges } from '@/components/scroll-edges';
 import { Screen } from '@/components/screen';
@@ -534,43 +534,12 @@ export default function TranscriptScreen() {
         >
           {view === 'notes' ? (
             <>
-              {data.keyConcepts && data.keyConcepts.length > 0 ? (
-                <>
-                  <SectionHeader title="Key concepts" />
-                  <View style={styles.list}>
-                    {data.keyConcepts.map((concept, index) => (
-                      <Card key={`${concept.term}-${index}`}>
-                        <View style={styles.conceptHeader}>
-                          <Text style={styles.conceptTerm}>{concept.term}</Text>
-                          {concept.kind ? <Pill label={concept.kind} tone="accent" /> : null}
-                        </View>
-                        {concept.detail ? <MathText detail={concept.detail} /> : null}
-                      </Card>
-                    ))}
-                  </View>
-                </>
-              ) : null}
-
-              {data.structuredNotes && data.structuredNotes.length > 0 ? (
-                <>
-                  <SectionHeader title="Lecture notes" />
-                  <View style={styles.list}>
-                    {data.structuredNotes.map((section, index) => (
-                      <Card key={`${section.heading}-${index}`}>
-                        <Text style={styles.sectionHeading}>{section.heading}</Text>
-                        {section.summary ? (
-                          <Text style={styles.sectionSummary}>{section.summary}</Text>
-                        ) : null}
-                        {section.points?.map((point, pointIndex) => (
-                          <View key={pointIndex} style={styles.bulletRow}>
-                            <Text style={styles.bullet}>▸</Text>
-                            <Text style={styles.bulletText}>{point}</Text>
-                          </View>
-                        ))}
-                      </Card>
-                    ))}
-                  </View>
-                </>
+              {(data.keyConcepts?.length ?? 0) > 0
+              || (data.structuredNotes?.length ?? 0) > 0 ? (
+                <NotesDocument
+                  concepts={data.keyConcepts ?? []}
+                  sections={data.structuredNotes ?? []}
+                />
               ) : (
                 <Card>
                   <Text style={styles.mutedCopy}>
@@ -802,43 +771,6 @@ const createStyles = (c: Palette) => StyleSheet.create({
     color: c.textMuted,
     textAlign: 'center',
     marginTop: spacing.sm,
-  },
-  list: {
-    gap: spacing.md,
-  },
-  conceptHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  conceptTerm: {
-    ...typography.subheading,
-    color: c.accent,
-    flex: 1,
-  },
-  sectionHeading: {
-    ...typography.subheading,
-    color: c.text,
-  },
-  sectionSummary: {
-    ...typography.body,
-    color: c.textSecondary,
-    marginTop: spacing.sm,
-  },
-  bulletRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  bullet: {
-    ...typography.caption,
-    color: c.accent,
-  },
-  bulletText: {
-    ...typography.caption,
-    color: c.text,
-    flex: 1,
   },
   mutedCopy: {
     ...typography.body,
