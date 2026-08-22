@@ -74,6 +74,8 @@ export type KofiMood =
   | 'listening'
   /** Working: transcribing, generating, answering. */
   | 'thinking'
+  /** Reading an answer aloud — beak working, head moving with the emphasis. */
+  | 'speaking'
   /** They got it right. */
   | 'celebrate'
   /** They got it wrong. Sympathetic, never scolding. */
@@ -313,6 +315,54 @@ export function Kofi({
           withSpring(1, GENTLE),
         );
         beakOpen.value = withTiming(0, { duration: 200 });
+        break;
+
+      case 'speaking':
+        happyEyes.value = withTiming(0, { duration: 140 });
+        eyeOpen.value = withSpring(1, GENTLE);
+        // Warm rather than neutral. A face reading something out with a flat
+        // brow looks like it is reciting; a fractionally raised one looks like
+        // it means what it is saying.
+        browLift.value = withTiming(-1.6, { duration: 220 });
+        browAngle.value = withSpring(0, GENTLE);
+
+        /*
+         * Talking, not chewing.
+         *
+         * Speech is syllables of unequal length and stress, so the openings
+         * differ in both height and duration and the loop does not divide
+         * evenly into a beat. An even open-and-close at a fixed rate is what a
+         * machine does with a mouth — the unevenness is the entire illusion.
+         *
+         * The long, nearly-closed hold at the end is a breath between phrases.
+         * Without it the result is a stream of syllables rather than sentences,
+         * which reads as chattering rather than explaining.
+         */
+        beakOpen.value = withRepeat(
+          withSequence(
+            withTiming(0.86, { duration: 115, easing: EASE_IN_OUT }),
+            withTiming(0.14, { duration: 95, easing: EASE_IN_OUT }),
+            withTiming(0.58, { duration: 150, easing: EASE_IN_OUT }),
+            withTiming(0.1, { duration: 105, easing: EASE_IN_OUT }),
+            withTiming(0.95, { duration: 100, easing: EASE_IN_OUT }),
+            withTiming(0.22, { duration: 165, easing: EASE_IN_OUT }),
+            withTiming(0.05, { duration: 430, easing: EASE_IN_OUT }),
+          ),
+          -1,
+          false,
+        );
+
+        // Slower than the beak and on its own cycle, so the two drift in and
+        // out of phase. Locked together they would read as one mechanism
+        // driving both, which is what makes a talking character look puppeted.
+        headTilt.value = withRepeat(
+          withSequence(
+            withTiming(4.5, { duration: 640, easing: EASE_IN_OUT }),
+            withTiming(-3.5, { duration: 720, easing: EASE_IN_OUT }),
+          ),
+          -1,
+          true,
+        );
         break;
 
       case 'thinking':

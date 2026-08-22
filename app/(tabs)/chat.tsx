@@ -4,6 +4,7 @@ import {
   useIsFocused,
   useLocalSearchParams,
   useNavigation,
+  useRouter,
 } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -489,6 +490,7 @@ export default function ChatScreen() {
    * something, and where the answer you are waiting on will appear.
    */
   const navigation = useNavigation();
+  const router = useRouter();
   useEffect(() => {
     /*
      * Walk up from this screen looking for tab navigators, starting with
@@ -638,6 +640,30 @@ export default function ChatScreen() {
         </Animated.View>
 
         <View style={styles.flexSpacer} />
+
+        {/* Kofi rather than a microphone, because a microphone says "record
+            something" and this does not record anything — it hands the whole
+            screen to him. Sited here rather than in the composer for the same
+            reason: it is a change of mode, and a mode change should not sit a
+            thumb's width from Send. */}
+        <Pressable
+          onPress={() => {
+            haptics.tap();
+            router.push({
+              pathname: '/voice',
+              params: {
+                ...(conversationId ? { conversationId } : {}),
+                ...(lectureId ? { lectureId } : {}),
+              },
+            });
+          }}
+          hitSlop={10}
+          style={styles.roundButton}
+          accessibilityRole="button"
+          accessibilityLabel="Talk to Kofi"
+        >
+          <Kofi mood="idle" size={30} grounded={false} />
+        </Pressable>
 
         {/* Only once there is something worth keeping. A conversation is a
             learning path already — this names it rather than making the student

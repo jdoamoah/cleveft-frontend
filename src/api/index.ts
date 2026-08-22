@@ -335,7 +335,38 @@ export const lecturesApi = {
 };
 
 export const chatApi = {
-  ask(input: { question: string; conversationId?: string; lectureId?: string }) {
+  /**
+   * Turns a spoken question into text.
+   *
+   * <p>Deliberately not `lecturesApi`, even though it is the transcription
+   * service that answers: nothing here becomes a lecture. It is a few seconds
+   * of speech, transcribed and handed straight back, and it belongs beside the
+   * chat that is about to send it.
+   */
+  async transcribeSpeech(input: { uri: string; mimeType: string }) {
+    const audio = await buildAudioPart(input.uri, 'question', input.mimeType);
+
+    const form = new FormData();
+    if (Platform.OS === 'web') {
+      form.append('file', audio.part, audio.fileName);
+    } else {
+      form.append('file', audio.part);
+    }
+
+    return upload<{ text: string }>('/api/v1/transcriptions/speech', form);
+  },
+
+  /**
+   * @param spoken the answer will be heard rather than read, so the model is
+   *               asked to compose it for the ear — flowing sentences, no
+   *               markdown, and formulas described rather than recited.
+   */
+  ask(input: {
+    question: string;
+    conversationId?: string;
+    lectureId?: string;
+    spoken?: boolean;
+  }) {
     return request<AnswerResponse>('/api/v1/query', { method: 'POST', body: input });
   },
 
